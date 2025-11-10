@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Converter</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+        
+        header h1 {
+            color: #ffffff;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+        }
+        
+        /* Container Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Error Message Styles */
+        .error-message {
+            background-color: #fee;
+            border: 2px solid #c33;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .error-message p {
+            color: #c33;
+            font-weight: 600;
+            font-size: 1em;
+        }
+        
+        /* Conversion Section Card Styles */
+        .conversion-section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .conversion-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+        }
+        
+        .conversion-section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            font-weight: 600;
+        }
+        
+        /* Form Styles */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95em;
+        }
+        
+        /* Input and Select Styles */
+        input[type="number"],
+        select {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background-color: #fafafa;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background-color: #ffffff;
+        }
+        
+        input[type="number"]:hover,
+        select:hover {
+            border-color: #999;
+        }
+        
+        /* Button Styles */
+        button[type="submit"] {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button[type="submit"]:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Result Display Styles */
+        .result-display {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-display h3 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .result-display p {
+            color: #333;
+            font-size: 1.2em;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            
+            .conversion-section {
+                padding: 20px;
+            }
+            
+            .conversion-section h2 {
+                font-size: 1.5em;
+            }
+            
+            button[type="submit"] {
+                font-size: 1em;
+                padding: 12px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Unit Converter</h1>
+    </header>
+    
+    <div class="container">
+        <!-- Error Message Display -->
+        {% if error %}
+        <div class="error-message">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+        
+        <!-- Length Conversion Section -->
+        <section class="conversion-section">
+            <h2>Length Conversion</h2>
+            <form method="POST" action="/convert">
+                <input type="hidden" name="category" value="length">
+                <div class="form-group">
+                    <label for="length-value">Value:</label>
+                    <input type="number" id="length-value" name="value" step="any" placeholder="Enter value" 
+                           value="{% if category == 'length' and value %}{{ value }}{% endif %}" required>
+                </div>
+                <div class="form-group">
+                    <label for="length-from">From:</label>
+                    <select id="length-from" name="from_unit" required>
+                        <option value="">Select source unit</option>
+                        <option value="millimeter" {% if category == 'length' and from_unit == 'millimeter' %}selected{% endif %}>Millimeter</option>
+                        <option value="centimeter" {% if category == 'length' and from_unit == 'centimeter' %}selected{% endif %}>Centimeter</option>
+                        <option value="meter" {% if category == 'length' and from_unit == 'meter' %}selected{% endif %}>Meter</option>
+                        <option value="kilometer" {% if category == 'length' and from_unit == 'kilometer' %}selected{% endif %}>Kilometer</option>
+                        <option value="inch" {% if category == 'length' and from_unit == 'inch' %}selected{% endif %}>Inch</option>
+                        <option value="foot" {% if category == 'length' and from_unit == 'foot' %}selected{% endif %}>Foot</option>
+                        <option value="yard" {% if category == 'length' and from_unit == 'yard' %}selected{% endif %}>Yard</option>
+                        <option value="mile" {% if category == 'length' and from_unit == 'mile' %}selected{% endif %}>Mile</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="length-to">To:</label>
+                    <select id="length-to" name="to_unit" required>
+                        <option value="">Select target unit</option>
+                        <option value="millimeter" {% if category == 'length' and to_unit == 'millimeter' %}selected{% endif %}>Millimeter</option>
+                        <option value="centimeter" {% if category == 'length' and to_unit == 'centimeter' %}selected{% endif %}>Centimeter</option>
+                        <option value="meter" {% if category == 'length' and to_unit == 'meter' %}selected{% endif %}>Meter</option>
+                        <option value="kilometer" {% if category == 'length' and to_unit == 'kilometer' %}selected{% endif %}>Kilometer</option>
+                        <option value="inch" {% if category == 'length' and to_unit == 'inch' %}selected{% endif %}>Inch</option>
+                        <option value="foot" {% if category == 'length' and to_unit == 'foot' %}selected{% endif %}>Foot</option>
+                        <option value="yard" {% if category == 'length' and to_unit == 'yard' %}selected{% endif %}>Yard</option>
+                        <option value="mile" {% if category == 'length' and to_unit == 'mile' %}selected{% endif %}>Mile</option>
+                    </select>
+                </div>
+                <button type="submit">Convert</button>
+            </form>
+            
+            <!-- Length Result Display Area -->
+            {% if result and result.category == 'length' %}
+            <div class="result-display">
+                <h3>Result</h3>
+                <p>{{ result.original_value }} {{ result.from_unit }} = {{ result.converted_value }} {{ result.to_unit }}</p>
+            </div>
+            {% endif %}
+        </section>
+        
+        <!-- Weight Conversion Section -->
+        <section class="conversion-section">
+            <h2>Weight Conversion</h2>
+            <form method="POST" action="/convert">
+                <input type="hidden" name="category" value="weight">
+                <div class="form-group">
+                    <label for="weight-value">Value:</label>
+                    <input type="number" id="weight-value" name="value" step="any" placeholder="Enter value" 
+                           value="{% if category == 'weight' and value %}{{ value }}{% endif %}" required>
+                </div>
+                <div class="form-group">
+                    <label for="weight-from">From:</label>
+                    <select id="weight-from" name="from_unit" required>
+                        <option value="">Select source unit</option>
+                        <option value="milligram" {% if category == 'weight' and from_unit == 'milligram' %}selected{% endif %}>Milligram</option>
+                        <option value="gram" {% if category == 'weight' and from_unit == 'gram' %}selected{% endif %}>Gram</option>
+                        <option value="kilogram" {% if category == 'weight' and from_unit == 'kilogram' %}selected{% endif %}>Kilogram</option>
+                        <option value="ounce" {% if category == 'weight' and from_unit == 'ounce' %}selected{% endif %}>Ounce</option>
+                        <option value="pound" {% if category == 'weight' and from_unit == 'pound' %}selected{% endif %}>Pound</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="weight-to">To:</label>
+                    <select id="weight-to" name="to_unit" required>
+                        <option value="">Select target unit</option>
+                        <option value="milligram" {% if category == 'weight' and to_unit == 'milligram' %}selected{% endif %}>Milligram</option>
+                        <option value="gram" {% if category == 'weight' and to_unit == 'gram' %}selected{% endif %}>Gram</option>
+                        <option value="kilogram" {% if category == 'weight' and to_unit == 'kilogram' %}selected{% endif %}>Kilogram</option>
+                        <option value="ounce" {% if category == 'weight' and to_unit == 'ounce' %}selected{% endif %}>Ounce</option>
+                        <option value="pound" {% if category == 'weight' and to_unit == 'pound' %}selected{% endif %}>Pound</option>
+                    </select>
+                </div>
+                <button type="submit">Convert</button>
+            </form>
+            
+            <!-- Weight Result Display Area -->
+            {% if result and result.category == 'weight' %}
+            <div class="result-display">
+                <h3>Result</h3>
+                <p>{{ result.original_value }} {{ result.from_unit }} = {{ result.converted_value }} {{ result.to_unit }}</p>
+            </div>
+            {% endif %}
+        </section>
+        
+        <!-- Temperature Conversion Section -->
+        <section class="conversion-section">
+            <h2>Temperature Conversion</h2>
+            <form method="POST" action="/convert">
+                <input type="hidden" name="category" value="temperature">
+                <div class="form-group">
+                    <label for="temperature-value">Value:</label>
+                    <input type="number" id="temperature-value" name="value" step="any" placeholder="Enter value" 
+                           value="{% if category == 'temperature' and value %}{{ value }}{% endif %}" required>
+                </div>
+                <div class="form-group">
+                    <label for="temperature-from">From:</label>
+                    <select id="temperature-from" name="from_unit" required>
+                        <option value="">Select source unit</option>
+                        <option value="celsius" {% if category == 'temperature' and from_unit == 'celsius' %}selected{% endif %}>Celsius</option>
+                        <option value="fahrenheit" {% if category == 'temperature' and from_unit == 'fahrenheit' %}selected{% endif %}>Fahrenheit</option>
+                        <option value="kelvin" {% if category == 'temperature' and from_unit == 'kelvin' %}selected{% endif %}>Kelvin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="temperature-to">To:</label>
+                    <select id="temperature-to" name="to_unit" required>
+                        <option value="">Select target unit</option>
+                        <option value="celsius" {% if category == 'temperature' and to_unit == 'celsius' %}selected{% endif %}>Celsius</option>
+                        <option value="fahrenheit" {% if category == 'temperature' and to_unit == 'fahrenheit' %}selected{% endif %}>Fahrenheit</option>
+                        <option value="kelvin" {% if category == 'temperature' and to_unit == 'kelvin' %}selected{% endif %}>Kelvin</option>
+                    </select>
+                </div>
+                <button type="submit">Convert</button>
+            </form>
+            
+            <!-- Temperature Result Display Area -->
+            {% if result and result.category == 'temperature' %}
+            <div class="result-display">
+                <h3>Result</h3>
+                <p>{{ result.original_value }} {{ result.from_unit }} = {{ result.converted_value }} {{ result.to_unit }}</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
